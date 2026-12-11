@@ -4,11 +4,11 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
- * Тело POST /api/roads. rail_height / audible_traffic_light / countdown_timer
- * не помечены @NotNull — они условные (null, если tram_tracks / traffic_light
- * соответственно == false), аналогично ramp_width/angle_slant у ramp.
+ * Тело POST/PUT /api/roads. Условные поля (rail_height, rail_crossing_quality,
+ * audible_traffic_light, countdown_timer) проверяет RoadServiceImpl.
  */
 public record CreateRoadRequest(
 
@@ -26,9 +26,13 @@ public record CreateRoadRequest(
 
         boolean tramTracks,
         Double railHeight,
+        Long railCrossingQuality,
 
         boolean trafficLight,
         Boolean audibleTrafficLight,
-        Boolean countdownTimer
+        Boolean countdownTimer,
+
+        @Size(max = 1000)
+        String comment
 ) {
 }

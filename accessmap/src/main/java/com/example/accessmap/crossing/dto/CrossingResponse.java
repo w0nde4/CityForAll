@@ -21,7 +21,10 @@ public record CrossingResponse(
         boolean tactileStrip,
         boolean lighting,
         Long tactileTileCondition,
+        String comment,
         Instant createdAt,
-        String createdBy
+        String createdBy,
+        Instant updatedAt,
+        String updatedBy
 ) {
 }

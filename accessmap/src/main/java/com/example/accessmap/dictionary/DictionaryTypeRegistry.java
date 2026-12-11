@@ -24,7 +24,8 @@ public class DictionaryTypeRegistry {
             RoadSurfaceRepository roadSurface,
             EntranceTypeRepository entranceType,
             CrossingTypeRepository crossingType,
-            TactileTileConditionRepository tactileTileCondition
+            TactileTileConditionRepository tactileTileCondition,
+            RailCrossingQualityRepository railCrossingQuality
     ) {
         // HashMap + put(), а не Map.of(...): у значений разные конкретные
         // параметризации generic-типа, и через put() это собирается без
@@ -35,6 +36,7 @@ public class DictionaryTypeRegistry {
         repos.put("entrance-type", entranceType);
         repos.put("crossing-type", crossingType);
         repos.put("tactile-tile-condition", tactileTileCondition);
+        repos.put("rail-crossing-quality", railCrossingQuality);
         this.repositoriesBySlug = repos;
     }
 

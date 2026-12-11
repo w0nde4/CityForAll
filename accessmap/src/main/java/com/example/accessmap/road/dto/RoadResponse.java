@@ -10,10 +10,14 @@ public record RoadResponse(
         Long surfaceQuality,
         boolean tramTracks,
         Double railHeight,
+        Long railCrossingQuality,
         boolean trafficLight,
         Boolean audibleTrafficLight,
         Boolean countdownTimer,
+        String comment,
         Instant createdAt,
-        String createdBy
+        String createdBy,
+        Instant updatedAt,
+        String updatedBy
 ) {
 }

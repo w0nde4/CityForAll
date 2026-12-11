@@ -3,9 +3,8 @@ package com.example.accessmap.ramp.dto;
 import java.time.Instant;
 
 /**
- * Ответ наружу. Фронт (RampCreatedResponse) сейчас читает только id,
- * но остальные поля пригодятся для будущих экранов (список точек на карте,
- * история правок) — дешевле отдать сразу, чем потом заводить второй эндпоинт.
+ * Ответ наружу. Отдаём все поля сразу: они нужны для списка точек на карте,
+ * редактирования и истории правок.
  */
 public record RampResponse(
         Long id,
@@ -14,10 +13,13 @@ public record RampResponse(
         Long curbHeight,
         boolean roadAccess,
         boolean walkerBarrier,
-        boolean tactileTile,
+        Long tactileTileCondition,
         Double rampWidth,
         Double angleSlant,
+        String comment,
         Instant createdAt,
-        String createdBy
+        String createdBy,
+        Instant updatedAt,
+        String updatedBy
 ) {
 }

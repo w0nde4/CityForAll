@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import lombok.Getter;
 import lombok.Setter;
 import org.locationtech.jts.geom.Point;
@@ -39,10 +40,27 @@ public abstract class MapObjectEntity {
     @Column(name = "created_by")
     private String createdBy;
 
+    /** Свободный комментарий волонтёра (общий для всех типов объектов). */
+    @Column(name = "comment", length = 1000)
+    private String comment;
+
+    /** Когда объект последний раз редактировали (PUT). */
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
+    /** Кто последний раз редактировал объект. */
+    @Column(name = "updated_by")
+    private String updatedBy;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
             createdAt = Instant.now();
         }
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

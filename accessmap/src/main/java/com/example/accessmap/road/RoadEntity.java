@@ -28,6 +28,10 @@ public class RoadEntity extends MapObjectEntity {
     @Column(name = "rail_height")
     private Double railHeight;
 
+    /** FK на rail_crossing_quality. Обязателен при tram_tracks = true (V4). */
+    @Column(name = "rail_crossing_quality")
+    private Long railCrossingQuality;
+
     @Column(name = "traffic_light", nullable = false)
     private boolean trafficLight;
 

@@ -9,7 +9,7 @@ import lombok.Setter;
 
 /**
  * Съезд. Зеркало таблицы `ramp` из псевдоБД + общие поля MapObjectEntity
- * (location, createdAt, createdBy).
+ * (location, createdAt, createdBy, comment, updatedAt, updatedBy).
  *
  * Поля точно совпадают с RampEntity на фронте (ramp.entity.ts) —
  * это сознательно: контракт фронта уже написан, бэк подстраивается под него.
@@ -20,8 +20,11 @@ import lombok.Setter;
 @Setter
 public class RampEntity extends MapObjectEntity {
 
-    /** FK на curb_height. Фронт уже присылает готовый числовой id (см. RampParser). */
-    @Column(name = "curb_height", nullable = false)
+    /**
+     * FK на curb_height. Обязателен только при road_access = false;
+     * при наличии съезда на проезжую часть высота бордюра не нужна (V2).
+     */
+    @Column(name = "curb_height")
     private Long curbHeight;
 
     @Column(name = "road_access", nullable = false)
@@ -30,10 +33,11 @@ public class RampEntity extends MapObjectEntity {
     @Column(name = "walker_barrier", nullable = false)
     private boolean walkerBarrier;
 
-    @Column(name = "tactile_tile", nullable = false)
-    private boolean tactileTile;
+    /** FK на tactile_tile_condition (общий справочник с crossing, V3). */
+    @Column(name = "tactile_tile_condition", nullable = false)
+    private Long tactileTileCondition;
 
-    /** Условное поле: null, если road_access == false (правило задано на фронте). */
+    /** Условное поле: null, если road_access == false. */
     @Column(name = "ramp_width")
     private Double rampWidth;
 

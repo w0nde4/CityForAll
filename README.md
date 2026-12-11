@@ -16,6 +16,8 @@ accessmap/                  # Java-бэкенд (Spring Boot)
   src/main/resources/
     application.yml
     db/migration/V1__init.sql   # Flyway: схема + сиды справочников
+    db/migration/V2..V7         # условные поля, тактильная плитка, рельсы,
+                                # комментарий, updated_at, фото
 
 postman/
   AccessMap API.postman_collection.json
@@ -74,3 +76,34 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 4. Таблица + сиды — в Flyway-миграции.
 
 Эндпоинт `/api/dictionaries/{slug}` появится сам — отдельный контроллер не нужен.
+
+## Что добавлено в API (эпик «Точки на карте»)
+
+- **PUT `/api/ramps/{id}`**, **`/api/roads/{id}`**, **`/api/crossings/{id}`** — полная замена
+  (тело то же, что у POST). `created_at`/`created_by` не меняются, `updated_at`/`updated_by`
+  проставляются автоматически.
+- **`GET /api/ramps?bbox=minLon,minLat,maxLon,maxLat`** (и road/crossing) — только точки
+  в видимой области карты. Без `bbox` — прежняя выдача.
+- **Фото**: `POST /api/photos` (multipart: `file`, `object_type`, `object_id`),
+  `GET /api/photos/{id}` (файл), `GET /api/photos?object_type=&object_id=` (метаданные),
+  `DELETE /api/photos/{id}`. JPEG/PNG/WebP, до 10 МБ, до 5 фото на объект; при удалении
+  объекта фото удаляются вместе с ним.
+- **SSE**: `GET /api/events` — поток `{"type":"ramp","action":"created|updated|deleted","id":5}`.
+  Событие уходит только после коммита транзакции, раз в 25 секунд — heartbeat.
+- **Справочник** `GET /api/dictionaries/rail-crossing-quality`.
+- **Комментарий**: поле `comment` (до 1000 символов) во всех трёх типах объектов;
+  пустая строка сохраняется как `null`.
+
+### Фото на диске
+
+Каталог задаётся `APP_PHOTOS_DIR` (по умолчанию `./data/photos`). В Docker это volume
+`photos:/data/photos` — иначе фото пропадут при пересоздании контейнера.
+Файлы называются UUID.ext, оригинальное имя не используется; для JPEG/PNG EXIF вырезается
+перекодированием.
+
+### Проверка SSE
+
+```bash
+curl -N http://localhost:8080/api/events
+# в другом терминале создайте/измените/удалите точку — в потоке появится событие
+```
