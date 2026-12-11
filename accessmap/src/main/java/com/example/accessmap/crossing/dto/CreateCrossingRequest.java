@@ -4,10 +4,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
- * Тело POST /api/crossings. platform_working не помечено @NotNull — условное
- * поле, null при lifting_platform == false (см. README фронта).
+ * Тело POST/PUT /api/crossings. platform_working — условное поле:
+ * обязательно при lifting_platform = true (проверяет CrossingServiceImpl).
  *
  * ВНИМАНИЕ: handrailsBelow70cm — единственное поле во всём проекте, где
  * автоматическая SNAKE_CASE-конвертация Jackson даёт неверный результат
@@ -40,6 +41,9 @@ public record CreateCrossingRequest(
         boolean lighting,
 
         @NotNull
-        Long tactileTileCondition
+        Long tactileTileCondition,
+
+        @Size(max = 1000)
+        String comment
 ) {
 }

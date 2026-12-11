@@ -3,18 +3,15 @@ package com.example.accessmap.ramp.dto;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
- * Тело POST /api/ramps. Поля 1-в-1 совпадают с RampEntity на фронте
- * (curb_height, road_access, walker_barrier, tactile_tile, ramp_width,
- * angle_slant — благодаря SNAKE_CASE в application.yml). Плюс координата,
- * которой в псевдоБД не было (см. комментарий в MapObjectEntity).
+ * Тело POST/PUT /api/ramps. Поля совпадают с RampEntity на фронте
+ * (curb_height, road_access, walker_barrier, tactile_tile_condition,
+ * ramp_width, angle_slant, comment).
  *
- * ramp_width/angle_slant не помечены @NotNull: они условные и приходят
- * null, если road_access == false — фронт это уже гарантирует (см.
- * RampParser), поэтому здесь мы им доверяем и просто принимаем как есть.
- * ТОЧКА РАСШИРЕНИЯ: если понадобится подстраховаться от кривого клиента —
- * сюда добавляется кросс-валидация (например, через @AssertTrue-метод).
+ * curb_height / ramp_width / angle_slant — условные: их обязательность
+ * проверяет RampServiceImpl (BusinessValidationException → 400).
  */
 public record CreateRampRequest(
 
@@ -24,14 +21,18 @@ public record CreateRampRequest(
         @NotNull @DecimalMin("-180.0") @DecimalMax("180.0")
         Double longitude,
 
-        @NotNull
         Long curbHeight,
 
         boolean roadAccess,
         boolean walkerBarrier,
-        boolean tactileTile,
+
+        @NotNull
+        Long tactileTileCondition,
 
         Double rampWidth,
-        Double angleSlant
+        Double angleSlant,
+
+        @Size(max = 1000)
+        String comment
 ) {
 }

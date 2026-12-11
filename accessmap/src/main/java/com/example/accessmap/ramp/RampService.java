@@ -1,5 +1,6 @@
 package com.example.accessmap.ramp;
 
+import com.example.accessmap.common.geo.Bbox;
 import com.example.accessmap.ramp.dto.CreateRampRequest;
 import com.example.accessmap.ramp.dto.RampResponse;
 
@@ -9,9 +10,13 @@ public interface RampService {
 
     RampResponse create(CreateRampRequest request);
 
+    /** Полная замена (PUT). */
+    RampResponse update(Long id, CreateRampRequest request);
+
     RampResponse getById(Long id);
 
-    List<RampResponse> getAll();
+    /** bbox == null — поведение прежнее (все точки). */
+    List<RampResponse> getAll(Bbox bbox);
 
     void delete(Long id);
 }

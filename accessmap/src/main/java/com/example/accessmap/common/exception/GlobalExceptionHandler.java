@@ -6,6 +6,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,6 +38,42 @@ public class GlobalExceptionHandler {
                 "Validation Failed",
                 "Request validation failed",
                 fieldErrors
+        );
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    /** Ошибки условных полей: данные валидны синтаксически, но противоречат правилам. */
+    @ExceptionHandler(BusinessValidationException.class)
+    public ResponseEntity<ApiError> handleBusinessValidation(BusinessValidationException ex) {
+        ApiError body = ApiError.of(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation Failed",
+                "Request validation failed",
+                ex.getFieldErrors()
+        );
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    /** Spring отклоняет слишком большой файл ещё до контроллера — отвечаем 400, а не 500. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleUploadSize(MaxUploadSizeExceededException ex) {
+        ApiError body = ApiError.of(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation Failed",
+                "File too large",
+                Map.of("file", "Максимальный размер файла — 10 МБ")
+        );
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    /** multipart без части file — понятная 400 вместо 500. */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException ex) {
+        ApiError body = ApiError.of(
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation Failed",
+                "Request validation failed",
+                Map.of("file", "Файл не передан")
         );
         return ResponseEntity.badRequest().body(body);
     }

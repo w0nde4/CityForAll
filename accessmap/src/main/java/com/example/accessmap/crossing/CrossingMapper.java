@@ -1,6 +1,7 @@
 package com.example.accessmap.crossing;
 
 import com.example.accessmap.common.geo.GeoPointFactory;
+import com.example.accessmap.common.text.TextUtils;
 import com.example.accessmap.crossing.dto.CreateCrossingRequest;
 import com.example.accessmap.crossing.dto.CrossingResponse;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,16 @@ public class CrossingMapper {
 
     public CrossingEntity toEntity(CreateCrossingRequest request) {
         CrossingEntity entity = new CrossingEntity();
+        apply(entity, request);
+        return entity;
+    }
+
+    /** Полная замена полей при PUT (created_at / created_by не трогаем). */
+    public void updateEntity(CrossingEntity entity, CreateCrossingRequest request) {
+        apply(entity, request);
+    }
+
+    private void apply(CrossingEntity entity, CreateCrossingRequest request) {
         entity.setLocation(geoPointFactory.create(request.latitude(), request.longitude()));
         entity.setEntranceType(request.entranceType());
         entity.setCrossingType(request.crossingType());
@@ -27,7 +38,7 @@ public class CrossingMapper {
         entity.setTactileStrip(request.tactileStrip());
         entity.setLighting(request.lighting());
         entity.setTactileTileCondition(request.tactileTileCondition());
-        return entity;
+        entity.setComment(TextUtils.normalizeBlank(request.comment()));
     }
 
     public CrossingResponse toResponse(CrossingEntity entity) {
@@ -45,8 +56,11 @@ public class CrossingMapper {
                 entity.isTactileStrip(),
                 entity.isLighting(),
                 entity.getTactileTileCondition(),
+                entity.getComment(),
                 entity.getCreatedAt(),
-                entity.getCreatedBy()
+                entity.getCreatedBy(),
+                entity.getUpdatedAt(),
+                entity.getUpdatedBy()
         );
     }
 }

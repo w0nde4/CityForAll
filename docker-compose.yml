@@ -8,4 +8,11 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       APP_CORS_ALLOWED-ORIGINS: "*"
+      # Фото лежат в volume, иначе пропадут при пересоздании контейнера.
+      APP_PHOTOS_DIR: /data/photos
+    volumes:
+      - photos:/data/photos
     restart: unless-stopped
+
+volumes:
+  photos:

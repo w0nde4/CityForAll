@@ -33,6 +33,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # Фото: лимиты на загрузку (см. PhotoServiceImpl — там же понятные ошибки).
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
 server:
   port: 8080
 
@@ -42,6 +48,9 @@ app:
     allowed-origins:
       - http://localhost:5173
       - http://localhost:3000
+  # Куда складывать фото объектов. В Docker — volume /data/photos.
+  photos:
+    dir: ${APP_PHOTOS_DIR:./data/photos}
 
 logging:
   level:
